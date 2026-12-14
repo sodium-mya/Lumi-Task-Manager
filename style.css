@@ -520,3 +520,26 @@ dialog .buttons .primary {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- falling snow ---------- */
+.flake {
+  position: fixed;
+  top: -10px;
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(105vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake {
+    display: none;
+  }
+}

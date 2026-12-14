@@ -4,9 +4,6 @@ A daily planner I built to replace the custom to-do setup I kept rebuilding in N
 
 Built with plain HTML, CSS and JavaScript. No frameworks, no build step, no backend.
 
-**Live demo:** _add your link here_
-
-![screenshot](screenshot.png)
 
 ## Why I made it
 
@@ -62,7 +59,3 @@ Subtasks live in `children`, and a function that calls itself draws them at any 
 - [ ] Month view and a home dashboard (today, yesterday, tomorrow, urgent)
 - [ ] Search across all days
 - [ ] Installable on phones, and sync across devices
-
-## License
-
-MIT

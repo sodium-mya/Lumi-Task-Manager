@@ -1,1 +1,205 @@
+:root {
+  --bg: #17181c;
+  --card: #1f2127;
+  --card-border: #2c2f38;
+  --text: #ecebe6;
+  --muted: #8a8d98;
+  --accent: #d4ff7a;
+}
 
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "DM Sans", sans-serif;
+}
+
+/* ---------- header ---------- */
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+header button {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+header button:hover {
+  border-color: var(--accent);
+}
+
+#today-btn {
+  margin-left: auto;
+  background: var(--accent);
+  color: #17181c;
+  border: none;
+  font-weight: 500;
+}
+
+/* ---------- columns ---------- */
+#columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.column {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 8px 14px;
+  margin-bottom: 14px;
+  color: #17181c;
+  font-weight: 700;
+}
+
+.pill .name {
+  flex: 1;
+  cursor: pointer;
+}
+
+.pill .count {
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+.pill input[type="color"] {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.pill .remove {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* ---------- tasks ---------- */
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.task {
+  border-left: 4px solid #3a3f4b;
+  padding: 4px 0 4px 10px;
+  margin-bottom: 6px;
+}
+
+.task ul {
+  margin-top: 4px;
+  margin-left: 14px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.row .text {
+  flex: 1;
+  word-break: break-word;
+}
+
+.task.done > .row .text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.row button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.row button:hover {
+  color: var(--text);
+}
+
+.row .badge {
+  min-width: 26px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+/* ---------- add forms ---------- */
+.add-task input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: var(--bg);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.add-task input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.add-category {
+  background: none;
+  border: 2px dashed var(--card-border);
+  border-radius: 14px;
+  color: var(--muted);
+  min-height: 90px;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.add-category:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 14px;
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+}

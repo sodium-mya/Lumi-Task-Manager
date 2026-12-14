@@ -1,10 +1,11 @@
 :root {
   --bg: #0d1623;
-  --card: #183029;
-  --card-border: #C8475A;
+  --card: #14202f;
+  --card-border: #263a52;
   --text: #eaf3fb;
   --muted: #8ea3b8;
-  --accent: #BFD8C9;
+  --accent: #4F7A7E;  /* teal */
+  --hover: #d4ff7a;   /* lime */
 }
 
 * {
@@ -46,7 +47,7 @@ header button {
 }
 
 header button:hover {
-  border-color: var(--accent);
+  border-color: var(--hover);
 }
 
 #today-btn {
@@ -168,7 +169,7 @@ ul {
 
 .add-task input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--hover);
 }
 
 .add-category {
@@ -183,8 +184,8 @@ ul {
 }
 
 .add-category:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--hover);
+  color: var(--hover);
 }
 
 @media (max-width: 600px) {
@@ -231,7 +232,7 @@ ul {
 
 #search:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--hover);
 }
 
 #sidebar {
@@ -283,9 +284,18 @@ ul {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
-  max-height: 560px;
+  max-height: calc(100vh - 140px);
   overflow-y: auto;
   padding-right: 4px;
+}
+
+.months::-webkit-scrollbar {
+  width: 6px;
+}
+
+.months::-webkit-scrollbar-thumb {
+  background: var(--hover);
+  border-radius: 3px;
 }
 
 .right {
@@ -315,7 +325,8 @@ button.card {
 }
 
 button.card:hover {
-  border-color: var(--accent);
+  border-color: var(--hover);
+  box-shadow: 0 0 14px rgba(212, 255, 122, 0.3);
 }
 
 .card h3 {

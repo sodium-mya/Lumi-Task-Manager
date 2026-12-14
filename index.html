@@ -9,15 +9,71 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <button id="prev" title="Previous day">&larr;</button>
-    <h1 id="date-title"></h1>
-    <button id="next" title="Next day">&rarr;</button>
-    <button id="today-btn">Jump to today</button>
-  </header>
+  <div id="topbar">
+    <button id="profile-btn" title="Account">?</button>
+    <input id="search" type="search" placeholder="Search tasks">
+    <button id="menu-btn" title="Menu">&#9776;</button>
+  </div>
 
-  <main id="columns"></main>
+  <nav id="sidebar">
+    <button data-go="home">Home</button>
+    <button data-go="today">Today</button>
+    <button data-go="year">This year</button>
+    <button data-go="years">All years</button>
+    <button data-go="account" id="account-link">Log in</button>
+  </nav>
 
+  <!-- day view (the screen from before) -->
+  <section id="dayView" hidden>
+    <header>
+      <button id="prev" title="Previous day">&larr;</button>
+      <h1 id="date-title"></h1>
+      <button id="next" title="Next day">&rarr;</button>
+      <button id="today-btn">Jump to today</button>
+    </header>
+    <main id="columns"></main>
+  </section>
+
+  <!-- home, month, year, years and search all draw in here -->
+  <main id="page"></main>
+
+  <button id="fab" title="New task">+</button>
+
+  <dialog id="taskModal">
+    <form id="taskForm">
+      <h2>New task</h2>
+      <label>Name <input id="t-name" required></label>
+      <label>Description <textarea id="t-desc" rows="3"></textarea></label>
+      <label>Urgency
+        <select id="t-urgency"><option value="">Not set (counts as 5)</option></select>
+      </label>
+      <label>Category <select id="t-category"></select></label>
+      <label>Date <input id="t-date" type="date" required></label>
+      <div class="buttons">
+        <button type="button" id="t-cancel">Cancel</button>
+        <button type="submit" class="primary">Add task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="loginModal">
+    <form id="loginForm">
+      <h2>Log in</h2>
+      <label>Email <input id="l-email" type="email" required></label>
+      <label>Password <input id="l-pass" type="password" minlength="6" required></label>
+      <p id="l-error"></p>
+      <div class="buttons">
+        <button type="button" id="l-cancel">Cancel</button>
+        <button type="button" id="l-signup">Create account</button>
+        <button type="submit" class="primary">Log in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

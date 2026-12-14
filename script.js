@@ -466,7 +466,11 @@ function renderHome() {
   const row = el("div", "three");
   row.append(previewCard("Yesterday", keyFor(-1)), previewCard("Tomorrow", keyFor(1)), urgentCard());
   right.appendChild(row);
-
+  const panda = el("img", "panda");
+  panda.src = "panda.png";
+  panda.alt = "You can do it!";
+  right.appendChild(panda);
+  
   home.append(months, right);
   pageEl.appendChild(home);
 }

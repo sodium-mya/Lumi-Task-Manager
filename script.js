@@ -592,6 +592,11 @@ document.getElementById("menu-btn").onclick = function () {
   sidebar.classList.toggle("open");
 };
 
+document.getElementById("brand").onclick = function () {
+  view = "home";
+  render();
+};
+
 document.getElementById("search").oninput = function () {
   searchQuery = this.value.trim();
   view = searchQuery ? "search" : "home";

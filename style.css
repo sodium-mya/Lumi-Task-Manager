@@ -554,3 +554,17 @@ dialog .buttons .primary {
     display: none;
   }
 }
+
+.panda {
+  width: 180px;
+  max-width: 100%;
+  align-self: flex-end;
+  pointer-events: none;
+}
+
+@media (max-width: 800px) {
+  .panda {
+    width: 120px;
+    align-self: center;
+  }
+}

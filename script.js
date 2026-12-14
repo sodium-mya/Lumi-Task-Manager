@@ -28,6 +28,7 @@ function loadData() {
 
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  saveToCloud();
 }
 
 // ---------- dates ----------
@@ -108,6 +109,7 @@ function addTask(list, text, categoryId) {
     id: Date.now() + Math.random(),
     text: text,
     done: false,
+    description: "",
     urgency: urgency,
     categoryId: categoryId,
     children: []
@@ -182,6 +184,9 @@ function makeTask(task, siblings) {
 
   row.append(box, text, badge, subBtn, delBtn);
   li.appendChild(row);
+  if (task.description) {
+    li.appendChild(el("div", "desc", task.description));
+  }
 
   if (task.children.length > 0) {
     const ul = document.createElement("ul");
@@ -228,16 +233,6 @@ function makeColumn(cat) {
   count.className = "count";
   count.textContent = doneCount + "/" + mine.length;
 
-  const colorPick = document.createElement("input");
-  colorPick.type = "color";
-  colorPick.value = cat.color;
-  colorPick.title = "Change colour";
-  colorPick.onchange = function () {
-    cat.color = colorPick.value;
-    save();
-    render();
-  };
-
   const remove = document.createElement("button");
   remove.className = "remove";
   remove.textContent = "×";
@@ -248,7 +243,7 @@ function makeColumn(cat) {
     }
   };
 
-  pill.append(name, count, colorPick, remove);
+  pill.append(name, count, remove);
   col.appendChild(pill);
 
   // tasks
@@ -299,7 +294,7 @@ function addCategory() {
 }
 
 // ---------- drawing everything ----------
-function render() {
+function renderDay() {
   titleEl.textContent = titleText();
   columnsEl.innerHTML = "";
 
@@ -326,4 +321,406 @@ document.getElementById("today-btn").onclick = function () {
   render();
 };
 
+// ================= home, month, year, search =================
+let view = "home";
+let searchQuery = "";
+let shownYear = new Date().getFullYear();
+let shownMonth = new Date().getMonth();
+let user = null;
+
+const dayViewEl = document.getElementById("dayView");
+const pageEl = document.getElementById("page");
+const sidebar = document.getElementById("sidebar");
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+function flatten(list, out) {
+  list.forEach(function (t) {
+    out.push(t);
+    flatten(t.children, out);
+  });
+  return out;
+}
+
+function keyFor(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return toKey(d);
+}
+
+function openDay(key) {
+  currentDate = key;
+  view = "day";
+  render();
+}
+
+function categoryOf(id) {
+  return data.categories.find(function (c) {
+    return c.id === id;
+  });
+}
+
+function monthStats(y, m) {
+  let done = 0;
+  let total = 0;
+  for (const key in data.days) {
+    const d = fromKey(key);
+    if (d.getFullYear() === y && d.getMonth() === m) {
+      const all = flatten(data.days[key], []);
+      total += all.length;
+      done += all.filter(function (t) {
+        return t.done;
+      }).length;
+    }
+  }
+  return { done: done, total: total };
+}
+
+function monthCard(y, m) {
+  const s = monthStats(y, m);
+  const pct = s.total ? Math.round((100 * s.done) / s.total) : 0;
+  const card = el("button", "card month");
+  card.appendChild(el("h3", "", new Date(y, m, 1).toLocaleString("en", { month: "long" }) + " " + y));
+  card.appendChild(el("p", "", s.done + "/" + s.total + " done"));
+  const bar = el("div", "bar");
+  const fill = el("div");
+  fill.style.width = pct + "%";
+  bar.appendChild(fill);
+  card.appendChild(bar);
+  card.onclick = function () {
+    shownYear = y;
+    shownMonth = m;
+    view = "month";
+    render();
+  };
+  return card;
+}
+
+function taskLine(task, key, showDate) {
+  const line = el("div", "line");
+  const cat = categoryOf(task.categoryId);
+  const dot = el("span", "dot");
+  dot.style.background = cat ? cat.color : "#3a3f4b";
+  line.append(dot, el("span", "t" + (task.done ? " done-text" : ""), task.text));
+  if (showDate) line.appendChild(el("span", "when", key.slice(5)));
+  if (task.urgency !== null) line.appendChild(el("span", "num", task.urgency));
+  return line;
+}
+
+function previewCard(title, key, cls) {
+  const card = el("button", "card preview " + (cls || ""));
+  card.appendChild(el("h3", "", title));
+  const tasks = sortTasks(data.days[key] || []).slice(0, 6);
+  tasks.forEach(function (t) {
+    card.appendChild(taskLine(t, key, false));
+  });
+  if (tasks.length === 0) card.appendChild(el("p", "empty", "Nothing planned. Tap to add."));
+  card.onclick = function () {
+    openDay(key);
+  };
+  return card;
+}
+
+// every unfinished task with urgency 8 or more, on any day
+function urgentCard() {
+  const found = [];
+  for (const key in data.days) {
+    flatten(data.days[key], []).forEach(function (t) {
+      if (!t.done && t.urgency >= 8) found.push({ task: t, key: key });
+    });
+  }
+  found.sort(function (a, b) {
+    return b.task.urgency - a.task.urgency || a.key.localeCompare(b.key);
+  });
+  const card = el("div", "card preview");
+  card.appendChild(el("h3", "", "Urgent"));
+  found.slice(0, 6).forEach(function (f) {
+    const line = taskLine(f.task, f.key, true);
+    line.onclick = function () {
+      openDay(f.key);
+    };
+    card.appendChild(line);
+  });
+  if (found.length === 0) card.appendChild(el("p", "empty", "Nothing urgent."));
+  return card;
+}
+
+function renderHome() {
+  const now = new Date();
+  pageEl.innerHTML = "";
+  const home = el("div", "home");
+
+  const months = el("div", "months");
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.appendChild(monthCard(d.getFullYear(), d.getMonth()));
+  }
+
+  const right = el("div", "right");
+  right.appendChild(previewCard("TODAY", keyFor(0), "big"));
+  const row = el("div", "three");
+  row.append(previewCard("Yesterday", keyFor(-1)), previewCard("Tomorrow", keyFor(1)), urgentCard());
+  right.appendChild(row);
+
+  home.append(months, right);
+  pageEl.appendChild(home);
+}
+
+function navBar(text, onPrev, onNext) {
+  const bar = el("div", "navbar");
+  const prev = el("button", "", "\u2190");
+  const next = el("button", "", "\u2192");
+  prev.onclick = onPrev;
+  next.onclick = onNext;
+  bar.append(prev, el("h1", "", text), next);
+  return bar;
+}
+
+// TODO: month layout still to be designed, this is just a grid of days for now
+function renderMonth() {
+  pageEl.innerHTML = "";
+  const title = new Date(shownYear, shownMonth, 1).toLocaleString("en", { month: "long", year: "numeric" });
+  pageEl.appendChild(navBar(title, function () {
+    shownMonth--;
+    if (shownMonth < 0) { shownMonth = 11; shownYear--; }
+    render();
+  }, function () {
+    shownMonth++;
+    if (shownMonth > 11) { shownMonth = 0; shownYear++; }
+    render();
+  }));
+
+  const grid = el("div", "grid");
+  const days = new Date(shownYear, shownMonth + 1, 0).getDate();
+  for (let d = 1; d <= days; d++) {
+    const key = shownYear + "-" + pad(shownMonth + 1) + "-" + pad(d);
+    const all = flatten(data.days[key] || [], []);
+    const done = all.filter(function (t) { return t.done; }).length;
+    const card = el("button", "card day");
+    card.append(el("h3", "", String(d)), el("p", "", all.length ? done + "/" + all.length : "-"));
+    card.onclick = function () {
+      openDay(key);
+    };
+    grid.appendChild(card);
+  }
+  pageEl.appendChild(grid);
+}
+
+function renderYear() {
+  pageEl.innerHTML = "";
+  pageEl.appendChild(navBar(String(shownYear), function () {
+    shownYear--;
+    render();
+  }, function () {
+    shownYear++;
+    render();
+  }));
+  const grid = el("div", "grid");
+  for (let m = 0; m < 12; m++) grid.appendChild(monthCard(shownYear, m));
+  pageEl.appendChild(grid);
+}
+
+function renderYears() {
+  const years = [new Date().getFullYear()];
+  for (const key in data.days) {
+    const y = Number(key.slice(0, 4));
+    if (years.indexOf(y) === -1) years.push(y);
+  }
+  years.sort(function (a, b) { return b - a; });
+  pageEl.innerHTML = "";
+  pageEl.appendChild(el("h1", "", "All years"));
+  const grid = el("div", "grid");
+  years.forEach(function (y) {
+    const card = el("button", "card day", String(y));
+    card.onclick = function () {
+      shownYear = y;
+      view = "year";
+      render();
+    };
+    grid.appendChild(card);
+  });
+  pageEl.appendChild(grid);
+}
+
+function renderSearch() {
+  const q = searchQuery.toLowerCase();
+  pageEl.innerHTML = "";
+  pageEl.appendChild(el("h1", "", 'Results for "' + searchQuery + '"'));
+  let count = 0;
+  Object.keys(data.days).sort().reverse().forEach(function (key) {
+    flatten(data.days[key], []).forEach(function (t) {
+      const hay = (t.text + " " + (t.description || "")).toLowerCase();
+      if (hay.indexOf(q) === -1 || count >= 50) return;
+      count++;
+      const card = el("button", "card result");
+      card.appendChild(taskLine(t, key, false));
+      const cat = categoryOf(t.categoryId);
+      card.appendChild(el("p", "", key + (cat ? "  |  " + cat.name : "")));
+      card.onclick = function () {
+        openDay(key);
+      };
+      pageEl.appendChild(card);
+    });
+  });
+  if (count === 0) pageEl.appendChild(el("p", "empty", "No tasks match."));
+}
+
+// decides which screen to draw
+function render() {
+  const inDay = view === "day";
+  dayViewEl.hidden = !inDay;
+  pageEl.hidden = inDay;
+  if (view === "day") renderDay();
+  else if (view === "month") renderMonth();
+  else if (view === "year") renderYear();
+  else if (view === "years") renderYears();
+  else if (view === "search") renderSearch();
+  else renderHome();
+}
+
+// ================= top bar, side menu, search =================
+document.getElementById("menu-btn").onclick = function () {
+  sidebar.classList.toggle("open");
+};
+
+document.getElementById("search").oninput = function () {
+  searchQuery = this.value.trim();
+  view = searchQuery ? "search" : "home";
+  render();
+};
+
+document.querySelectorAll("#sidebar [data-go]").forEach(function (b) {
+  b.onclick = function () {
+    const go = b.dataset.go;
+    sidebar.classList.remove("open");
+    if (go === "account") return accountClick();
+    if (go === "today") currentDate = toKey(new Date());
+    if (go === "today") view = "day";
+    else if (go === "year") { shownYear = new Date().getFullYear(); view = "year"; }
+    else view = go;
+    render();
+  };
+});
+
+// ================= plus button =================
+const taskModal = document.getElementById("taskModal");
+const urgSel = document.getElementById("t-urgency");
+for (let i = 1; i <= 10; i++) urgSel.add(new Option(i, i));
+
+document.getElementById("fab").onclick = function () {
+  const catSel = document.getElementById("t-category");
+  catSel.innerHTML = "";
+  data.categories.forEach(function (c) {
+    catSel.add(new Option(c.name, c.id));
+  });
+  document.getElementById("t-date").value = view === "day" ? currentDate : toKey(new Date());
+  taskModal.showModal();
+};
+
+document.getElementById("t-cancel").onclick = function () {
+  taskModal.close();
+};
+
+document.getElementById("taskForm").onsubmit = function (e) {
+  e.preventDefault();
+  const key = document.getElementById("t-date").value;
+  if (!data.days[key]) data.days[key] = [];
+  data.days[key].push({
+    id: Date.now() + Math.random(),
+    text: document.getElementById("t-name").value.trim(),
+    description: document.getElementById("t-desc").value.trim(),
+    done: false,
+    urgency: urgSel.value === "" ? null : Number(urgSel.value),
+    categoryId: document.getElementById("t-category").value,
+    children: []
+  });
+  save();
+  taskModal.close();
+  this.reset();
+  render();
+};
+
+// ================= login and cloud saving =================
+let auth = null;
+let db = null;
+let cloudReady = false;
+
+const loginModal = document.getElementById("loginModal");
+const loginError = document.getElementById("l-error");
+
+if (typeof firebase !== "undefined" && typeof firebaseConfig !== "undefined" && firebaseConfig.apiKey) {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  cloudReady = true;
+  auth.onAuthStateChanged(function (u) {
+    user = u;
+    updateProfile();
+    if (u) loadFromCloud();
+  });
+}
+
+function updateProfile() {
+  document.getElementById("profile-btn").textContent = user ? user.email[0].toUpperCase() : "?";
+  document.getElementById("account-link").textContent = user ? "Log out" : "Log in";
+}
+
+function saveToCloud() {
+  if (!user) return;
+  db.collection("users").doc(user.uid).set({ json: JSON.stringify(data) });
+}
+
+function loadFromCloud() {
+  db.collection("users").doc(user.uid).get().then(function (doc) {
+    if (doc.exists) {
+      data = JSON.parse(doc.data().json);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      render();
+    } else {
+      saveToCloud(); // new account, upload what is on this device
+    }
+  });
+}
+
+function accountClick() {
+  if (user) {
+    if (confirm("Log out of " + user.email + "?")) auth.signOut();
+  } else {
+    loginError.textContent = cloudReady ? "" : "Add your Firebase keys in firebase-config.js to turn on login.";
+    loginModal.showModal();
+  }
+}
+
+function authAction(isNew) {
+  if (!cloudReady) return;
+  const email = document.getElementById("l-email").value;
+  const pass = document.getElementById("l-pass").value;
+  const request = isNew
+    ? auth.createUserWithEmailAndPassword(email, pass)
+    : auth.signInWithEmailAndPassword(email, pass);
+  request.then(function () {
+    loginModal.close();
+  }).catch(function (err) {
+    loginError.textContent = err.message;
+  });
+}
+
+document.getElementById("profile-btn").onclick = accountClick;
+document.getElementById("l-cancel").onclick = function () {
+  loginModal.close();
+};
+document.getElementById("l-signup").onclick = function () {
+  authAction(true);
+};
+document.getElementById("loginForm").onsubmit = function (e) {
+  e.preventDefault();
+  authAction(false);
+};
+
+updateProfile();
 render();

@@ -724,3 +724,25 @@ document.getElementById("loginForm").onsubmit = function (e) {
 
 updateProfile();
 render();
+
+// ================= falling snow =================
+function makeSnow() {
+  for (let i = 0; i < 40; i++) {
+    const flake = document.createElement("div");
+    flake.className = "flake";
+
+    const size = 2 + Math.random() * 4;
+    const duration = 8 + Math.random() * 10;
+
+    flake.style.left = Math.random() * 100 + "vw";
+    flake.style.width = size + "px";
+    flake.style.height = size + "px";
+    flake.style.opacity = 0.3 + Math.random() * 0.6;
+    flake.style.animationDuration = duration + "s";
+    flake.style.animationDelay = -Math.random() * duration + "s";
+
+    document.body.appendChild(flake);
+  }
+}
+
+makeSnow();

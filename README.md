@@ -1,10 +1,14 @@
-# Lumi
+# ❄ Lumi
 
 A daily planner I built to replace the Notion page I kept rebuilding every month. Tasks sit in categories, every task gets an urgency from 1 to 10, and the urgent stuff always floats to the top.
 
 It's plain HTML, CSS and JavaScript on the front end, with Firebase for login and saving. No frameworks.
 
 **Live site:** https://sodium-mya.github.io/Lumi-Task-Manager/
+
+## Why I made it
+ 
+My Notes planner worked, but I was always copying yesterday's tasks over and digging through pages to find what mattered. I wanted something that opens straight to today and sorts itself. It was also my first real web project, so I used it to learn how a website actually fits together.
 
 ## What it does
 

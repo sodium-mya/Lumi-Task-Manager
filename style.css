@@ -6,6 +6,7 @@
   --muted: #8ea3b8;
   --accent: #4F7A7E;  /* teal */
   --hover: #d4ff7a;   /* lime */
+  --cols: minmax(0, 2fr) minmax(0, 3fr);
 }
 
 * {
@@ -201,9 +202,10 @@ ul {
 #topbar {
   position: relative;
   z-index: 6;
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 20px;
   align-items: center;
-  gap: 12px;
   margin-bottom: 24px;
 }
 
@@ -275,7 +277,7 @@ ul {
 /* ---------- home ---------- */
 .home {
   display: grid;
-  grid-template-columns: 2fr 3fr;
+  grid-template-columns: var(--cols);
   gap: 20px;
   align-items: start;
 }
@@ -556,7 +558,7 @@ dialog .buttons .primary {
 }
 
 .panda {
-  width: 180px;
+  width: 600px;
   max-width: 100%;
   align-self: flex-end;
   pointer-events: none;
@@ -566,5 +568,31 @@ dialog .buttons .primary {
   .panda {
     width: 120px;
     align-self: center;
+  }
+}
+
+.top-left,
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#brand {
+  flex: 1;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+@media (max-width: 800px) {
+  #topbar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #brand {
+    font-size: 1.5rem;
   }
 }

@@ -7,10 +7,15 @@
   --accent: #4F7A7E;  /* teal */
   --hover: #d4ff7a;   /* lime */
   --cols: minmax(0, 2fr) minmax(0, 3fr);
+  --ice: #a8e1ff;
 }
 
 * {
   box-sizing: border-box;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
 }
 
 body {
@@ -19,7 +24,7 @@ body {
   background: radial-gradient(circle at top, #1b2a41, #0d1623 60%);
   background-attachment: fixed;
   color: var(--text);
-  font-family: "DM Sans", sans-serif;
+  font-family: "Nunito", sans-serif;
 }
 
 /* ---------- header ---------- */
@@ -291,13 +296,35 @@ ul {
   padding-right: 4px;
 }
 
+/* Chrome, Edge, Safari */
 .months::-webkit-scrollbar {
   width: 6px;
 }
 
 .months::-webkit-scrollbar-thumb {
-  background: var(--hover);
+  background: rgba(168, 225, 255, 0.12);
   border-radius: 3px;
+  transition: background 0.3s;
+}
+
+.months:hover::-webkit-scrollbar-thumb {
+  background: rgba(168, 225, 255, 0.45);
+}
+
+.months::-webkit-scrollbar-thumb:hover,
+.months::-webkit-scrollbar-thumb:active {
+  background: var(--hover);
+}
+
+/* Firefox only */
+@supports not selector(::-webkit-scrollbar) {
+  .months {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(168, 225, 255, 0.15) transparent;
+  }
+  .months:hover {
+    scrollbar-color: var(--ice) transparent;
+  }
 }
 
 .right {
@@ -583,8 +610,9 @@ dialog .buttons .primary {
   text-align: center;
   font-size: 2rem;
   font-weight: 700;
-  color: var(--accent);
+  color: #a8e1ff;
   cursor: pointer;
+  text-shadow: 0 0 18px rgba(168, 225, 255, 0.45);
 }
 
 @media (max-width: 800px) {
@@ -595,4 +623,8 @@ dialog .buttons .primary {
   #brand {
     font-size: 1.5rem;
   }
+}
+
+h1, h3, .pill, #brand {
+  font-family: "Fraunces", serif;
 }

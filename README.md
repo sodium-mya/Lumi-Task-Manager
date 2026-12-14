@@ -6,10 +6,6 @@ It's plain HTML, CSS and JavaScript on the front end, with Firebase for login an
 
 **Live site:** https://sodium-mya.github.io/Lumi-Task-Manager/
 
-## Why I made it
-
-My Notion planner worked, but I was always copying yesterday's tasks over and digging through pages to find what mattered. I wanted something that opens straight to today and sorts itself. It was also my first real web project, so I used it to learn how a website actually fits together.
-
 ## What it does
 
 - **Home screen** with month cards, a big card for today, smaller ones for yesterday and tomorrow, and an Urgent box that pulls in anything marked 8 or higher from any day

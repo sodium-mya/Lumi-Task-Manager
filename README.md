@@ -4,7 +4,7 @@ A daily planner I built to replace the Notion page I kept rebuilding every month
 
 It's plain HTML, CSS and JavaScript on the front end, with Firebase for login and saving. No frameworks.
 
-**Live site:** _add your link here_
+**Live site:** https://sodium-mya.github.io/Lumi-Task-Manager/
 
 ## Why I made it
 
